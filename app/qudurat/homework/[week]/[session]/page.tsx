@@ -17,16 +17,6 @@ async function loadHomework(
   }
 }
 
-function getSessionTitle(session: number): string {
-  const names: Record<number, string> = {
-    1: "الحصة الأولى",
-    2: "الحصة الثانية",
-    3: "الحصة الثالثة",
-    4: "الحصة الرابعة",
-  };
-  return names[session] ?? `الحصة رقم ${session}`;
-}
-
 export default async function HomeworkSessionPage({
   params,
 }: {
@@ -55,7 +45,7 @@ export default async function HomeworkSessionPage({
       >
         <div className="rounded-2xl border bg-white p-5 shadow-sm">
           <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">
-            الواجب رقم {sessionNum} — {getSessionTitle(sessionNum)}
+            الواجب رقم {sessionNum}
           </h1>
           <p className="mt-3 text-sm text-gray-600">
             لم يتم نشر أسئلة هذا الواجب بعد.
@@ -72,10 +62,10 @@ export default async function HomeworkSessionPage({
     >
       <header className="rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
         <h1 className="text-lg font-bold text-gray-900 sm:text-2xl">
-          الواجب رقم {sessionNum} — {getSessionTitle(sessionNum)}
+          الواجب رقم {sessionNum}
         </h1>
         <p className="mt-1 text-xs text-gray-500 sm:text-sm">
-          عدد الأسئلة: {questions.length} · حل كاختبار ثم استعرض الحلول التفصيلية
+          عدد الأسئلة: {questions.length} · حل الواجب رقم {sessionNum} ثم استعرض الحلول التفصيلية
         </p>
       </header>
 
