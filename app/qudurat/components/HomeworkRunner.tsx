@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
 export interface HomeworkQuestion {
   id: string;
@@ -19,6 +19,16 @@ interface GradeReport {
   cardClass: string;
   message: string;
   needsRetry: boolean;
+}
+
+function getSessionTitle(session: number): string {
+  const names: Record<number, string> = {
+    1: "الحصة الأولى",
+    2: "الحصة الثانية",
+    3: "الحصة الثالثة",
+    4: "الحصة الرابعة",
+  };
+  return names[session] ?? `الحصة رقم ${session}`;
 }
 
 function getGradeReport(score: number, total: number): GradeReport {
@@ -84,6 +94,7 @@ export default function HomeworkRunner({
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [submitted, setSubmitted] = useState(false);
   const [attempt, setAttempt] = useState(1);
+  const bottomResultRef = useRef<HTMLElement | null>(null);
 
   const answeredCount = useMemo(
     () => questions.filter((q) => Boolean(answers[q.id])).length,
@@ -112,7 +123,9 @@ export default function HomeworkRunner({
 
   const handleSubmit = () => {
     setSubmitted(true);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    setTimeout(() => {
+      bottomResultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 80);
   };
 
   const handleRetry = () => {
@@ -127,14 +140,68 @@ export default function HomeworkRunner({
     const text = [
       `نتيجة واجب منصة كليك قدرات`,
       `الاسم: ${cleanName}`,
-      `الواجب: الأسبوع ${week} — الجلسة ${session}`,
+      `الواجب: الواجب رقم ${session} — ${getSessionTitle(session)}`,
       `المحاولة: ${attempt}`,
       `الدرجة: ${score} من ${questions.length} (${percentage}%)`,
       `التقدير: ${report.label}`,
     ].join("\n");
 
     return `https://wa.me/${TEACHER_WHATSAPP}?text=${encodeURIComponent(text)}`;
-  }, [studentName, week, session, attempt, score, questions.length, percentage, report.label]);
+  }, [studentName, session, attempt, score, questions.length, percentage, report.label]);
+
+  const renderResultCard = (isBottom = false) => (
+    <section
+      ref={isBottom ? bottomResultRef : undefined}
+      className={`rounded-2xl border-2 p-5 shadow-sm ${report.cardClass}`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold text-gray-600">
+            {isBottom ? "ملخص النتيجة النهائية" : "تقرير النتيجة"} — المحاولة رقم {attempt}
+          </p>
+          <h2 className="mt-1 flex items-baseline gap-2 text-2xl font-extrabold text-gray-900">
+            <span dir="ltr">
+              {score} / {questions.length}
+            </span>
+            <span dir="ltr" className="text-base font-bold text-gray-600">
+              ({percentage}%)
+            </span>
+          </h2>
+        </div>
+
+        <span
+          className={`rounded-full border px-4 py-1.5 text-sm font-bold ${report.badgeClass}`}
+        >
+          التقدير: {report.label}
+        </span>
+      </div>
+
+      <p className="mt-3 text-sm leading-relaxed text-gray-800">
+        {report.message}
+      </p>
+
+      <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
+        <a
+          href={whatsappUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 sm:w-auto"
+        >
+          مشاركة النتيجة على واتساب (0541313564)
+        </a>
+
+        {report.needsRetry && (
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl border-2 border-gray-900 bg-white px-5 py-2.5 text-sm font-bold text-gray-900 hover:bg-gray-50 sm:w-auto"
+          >
+            إعادة حل الواجب لتحسين الدرجة
+          </button>
+        )}
+      </div>
+    </section>
+  );
 
   return (
     <div className="space-y-5">
@@ -161,7 +228,7 @@ export default function HomeworkRunner({
 
           <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end sm:gap-1">
             <span className="text-xs text-gray-500">نسبة الإنجاز</span>
-            <span className="text-sm font-bold text-gray-900">
+            <span dir="ltr" className="text-sm font-bold text-gray-900">
               {answeredCount} / {questions.length}
             </span>
           </div>
@@ -177,57 +244,8 @@ export default function HomeworkRunner({
         </div>
       </section>
 
-      {/* تقرير النتيجة بعد التسليم */}
-      {submitted && (
-        <section
-          className={`rounded-2xl border-2 p-5 shadow-sm ${report.cardClass}`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <p className="text-xs font-semibold text-gray-600">
-                تقرير النتيجة — المحاولة رقم {attempt}
-              </p>
-              <h2 className="mt-1 text-2xl font-extrabold text-gray-900">
-                {score} / {questions.length}{" "}
-                <span className="text-base font-bold text-gray-600">
-                  ({percentage}%)
-                </span>
-              </h2>
-            </div>
-
-            <span
-              className={`rounded-full border px-4 py-1.5 text-sm font-bold ${report.badgeClass}`}
-            >
-              التقدير: {report.label}
-            </span>
-          </div>
-
-          <p className="mt-3 text-sm leading-relaxed text-gray-800">
-            {report.message}
-          </p>
-
-          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 sm:w-auto"
-            >
-              مشاركة النتيجة على واتساب (0541313564)
-            </a>
-
-            {report.needsRetry && (
-              <button
-                type="button"
-                onClick={handleRetry}
-                className="inline-flex min-h-[46px] w-full items-center justify-center rounded-xl border-2 border-gray-900 bg-white px-5 py-2.5 text-sm font-bold text-gray-900 hover:bg-gray-50 sm:w-auto"
-              >
-                إعادة حل الواجب لتحسين الدرجة
-              </button>
-            )}
-          </div>
-        </section>
-      )}
+      {/* تقرير النتيجة في الأعلى بعد التسليم */}
+      {submitted && renderResultCard(false)}
 
       {/* قائمة الأسئلة */}
       <section className="space-y-4">
@@ -293,7 +311,6 @@ export default function HomeworkRunner({
                 })}
               </div>
 
-              {/* الحل التفصيلي أسفل السؤال بعد التسليم */}
               {submitted && (
                 <div
                   className={`mt-4 rounded-xl border-r-4 p-4 text-sm ${
@@ -321,7 +338,7 @@ export default function HomeworkRunner({
         })}
       </section>
 
-      {/* زر تسليم الواجب في الأسفل */}
+      {/* زر التسليم في الأسفل قبل الإرسال */}
       {!submitted && (
         <div className="sticky bottom-3 z-10 rounded-2xl border bg-white/95 p-3 shadow-lg backdrop-blur">
           <button
@@ -333,6 +350,9 @@ export default function HomeworkRunner({
           </button>
         </div>
       )}
+
+      {/* بطاقة النتيجة في الأسفل بعد الإرسال */}
+      {submitted && renderResultCard(true)}
     </div>
   );
 }
