@@ -17,9 +17,17 @@ const HOMEWORK_SESSIONS: HomeworkSession[] = [
     id: "w1-s1",
     week: 1,
     session: 1,
-    title: "واجب الأسبوع 1 — الجلسة 1 (كمي ولفظي)",
+    title: "الواجب رقم 1 (كمي ولفظي)",
     questionCount: 20,
     path: "/qudurat/homework/1/1",
+  },
+  {
+    id: "w1-s2",
+    week: 1,
+    session: 2,
+    title: "الواجب رقم 2 (كمي ولفظي)",
+    questionCount: 20,
+    path: "/qudurat/homework/1/2",
   },
 ];
 
@@ -39,9 +47,14 @@ export default function HomeworkIndexPage() {
   };
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-6 text-right" dir="rtl">
+    <main
+      dir="rtl"
+      className="mx-auto min-h-screen w-full max-w-4xl space-y-6 overflow-x-hidden px-4 py-6 text-right sm:px-6"
+    >
       <header className="border-b pb-4">
-        <h1 className="text-2xl font-bold text-gray-900">واجبات منصة كليك قدرات</h1>
+        <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">
+          واجبات منصة كليك قدرات
+        </h1>
         <p className="mt-1 text-sm text-gray-600">
           روابط مستقلة لكل واجب لإرسالها للطلاب ومراجعة التسليمات.
         </p>
@@ -51,27 +64,33 @@ export default function HomeworkIndexPage() {
         {HOMEWORK_SESSIONS.map((item) => (
           <div
             key={item.id}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-xl border bg-white p-4 shadow-sm"
+            className="flex flex-col gap-4 rounded-2xl border bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5"
           >
-            <div>
+            <div className="min-w-0">
               <h2 className="font-semibold text-gray-900">{item.title}</h2>
               <p className="mt-1 text-xs text-gray-500">
-                المسار: <code className="rounded bg-gray-100 px-1.5 py-0.5">{item.path}</code> ·{" "}
-                {item.questionCount} أسئلة
+                المسار:{" "}
+                <code
+                  dir="ltr"
+                  className="inline-block rounded bg-gray-100 px-1.5 py-0.5 text-gray-800"
+                >
+                  {item.path}
+                </code>{" "}
+                · {item.questionCount} أسئلة
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <button
                 type="button"
                 onClick={() => handleCopy(item)}
-                className="rounded-lg border px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                className="inline-flex min-h-[42px] w-full items-center justify-center rounded-xl border px-3.5 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50 sm:w-auto"
               >
                 {copiedId === item.id ? "تم النسخ ✓" : "نسخ الرابط"}
               </button>
               <Link
                 href={item.path}
-                className="rounded-lg bg-blue-600 px-4 py-1.5 text-sm font-medium text-white hover:bg-blue-700"
+                className="inline-flex min-h-[42px] w-full items-center justify-center rounded-xl bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 sm:w-auto"
               >
                 فتح الواجب
               </Link>
