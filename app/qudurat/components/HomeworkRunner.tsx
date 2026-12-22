@@ -21,16 +21,6 @@ interface GradeReport {
   needsRetry: boolean;
 }
 
-function getSessionTitle(session: number): string {
-  const names: Record<number, string> = {
-    1: "الحصة الأولى",
-    2: "الحصة الثانية",
-    3: "الحصة الثالثة",
-    4: "الحصة الرابعة",
-  };
-  return names[session] ?? `الحصة رقم ${session}`;
-}
-
 function getGradeReport(score: number, total: number): GradeReport {
   const pct = total > 0 ? (score / total) * 100 : 0;
 
@@ -140,7 +130,7 @@ export default function HomeworkRunner({
     const text = [
       `نتيجة واجب منصة كليك قدرات`,
       `الاسم: ${cleanName}`,
-      `الواجب: الواجب رقم ${session} — ${getSessionTitle(session)}`,
+      `الواجب: الواجب رقم ${session}`,
       `المحاولة: ${attempt}`,
       `الدرجة: ${score} من ${questions.length} (${percentage}%)`,
       `التقدير: ${report.label}`,
@@ -204,7 +194,7 @@ export default function HomeworkRunner({
   );
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-5" data-week={week}>
       {/* بطاقة بيانات الطالب والتقدم */}
       <section className="rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
