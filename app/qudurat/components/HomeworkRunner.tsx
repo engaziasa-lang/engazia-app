@@ -201,9 +201,16 @@ export default function HomeworkRunner({
           <div className="w-full sm:max-w-xs">
             <label
               htmlFor="student-name"
-              className="mb-1 block text-xs font-semibold text-gray-700"
+              className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-gray-700"
             >
-              اسم الطالب (يظهر في مشاركة الواتساب)
+              <span>الاسم</span>
+              <span
+                className="inline-block h-2 w-2 rounded-full bg-rose-600"
+                aria-hidden="true"
+              />
+              <span className="text-[11px] font-normal text-gray-400">
+                (اختياري)
+              </span>
             </label>
             <input
               id="student-name"
