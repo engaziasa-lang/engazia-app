@@ -9,13 +9,34 @@ import w1s3 from "@/app/qudurat/data/homework/w1-s3.json";
 import w1s4 from "@/app/qudurat/data/homework/w1-s4.json";
 import w2s1 from "@/app/qudurat/data/homework/w2-s1.json";
 
+interface HomeworkQuestion {
+  id?: string;
+  category?: string;
+}
+
 interface HomeworkSession {
   id: string;
   week: number;
   session: number;
   title: string;
+  sessionLabel: string;
+  categoriesSummary: string;
   questionCount: number;
   path: string;
+}
+
+function summarizeCategories(data: unknown): string {
+  if (!Array.isArray(data)) return "";
+  const buckets = new Set<string>();
+
+  for (const item of data as HomeworkQuestion[]) {
+    const cat = (item?.category ?? "").trim();
+    if (cat.startsWith("كمي")) buckets.add("كمي");
+    else if (cat.startsWith("لفظي")) buckets.add("لفظي");
+    else if (cat) buckets.add(cat);
+  }
+
+  return Array.from(buckets).join(" و");
 }
 
 const RAW_SESSIONS: Array<{ week: number; session: number; data: unknown }> = [
@@ -27,14 +48,21 @@ const RAW_SESSIONS: Array<{ week: number; session: number; data: unknown }> = [
 ];
 
 const HOMEWORK_SESSIONS: HomeworkSession[] = RAW_SESSIONS.map(
-  ({ week, session, data }) => ({
-    id: `w${week}-s${session}`,
-    week,
-    session,
-    title: `الواجب رقم ${session} (كمي ولفظي)`,
-    questionCount: Array.isArray(data) ? data.length : 0,
-    path: `/qudurat/homework/${week}/${session}`,
-  })
+  ({ week, session, data }) => {
+    const questionCount = Array.isArray(data) ? data.length : 0;
+    const summary = summarizeCategories(data);
+
+    return {
+      id: `w${week}-s${session}`,
+      week,
+      session,
+      sessionLabel: `الأسبوع ${week} · الحصة ${session}`,
+      title: `واجب الحصة ${session} (${summary || "كمي ولفظي"})`,
+      categoriesSummary: summary || "كمي ولفظي",
+      questionCount,
+      path: `/qudurat/homework/${week}/${session}`,
+    };
+  }
 )
   .filter((item) => item.questionCount > 0)
   .sort((a, b) => a.week - b.week || a.session - b.session);
@@ -63,7 +91,7 @@ export default function HomeworkIndexPage() {
           واجبات منصة كليك قدرات
         </h1>
         <p className="mt-1 text-sm text-gray-600">
-          روابط مستقلة لكل واجب لإرسالها للطلاب ومراجعة التسليمات.
+          روابط مستقلة لكل حصة لإرسالها للطلاب ومراجعة التسليمات.
         </p>
       </header>
 
@@ -76,9 +104,19 @@ export default function HomeworkIndexPage() {
               key={item.id}
               className="flex flex-col gap-4 rounded-2xl border bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between sm:p-5"
             >
-              <div className="min-w-0">
+              <div className="min-w-0 space-y-1.5">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                    {item.sessionLabel}
+                  </span>
+                  <span className="text-xs text-gray-500">
+                    {item.categoriesSummary}
+                  </span>
+                </div>
+
                 <h2 className="font-semibold text-gray-900">{item.title}</h2>
-                <p className="mt-1 text-xs text-gray-500">
+
+                <p className="text-xs text-gray-500">
                   المسار:{" "}
                   <code
                     dir="ltr"
