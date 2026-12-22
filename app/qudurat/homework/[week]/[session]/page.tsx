@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import HomeworkRunner, {
   type HomeworkQuestion,
@@ -16,6 +15,16 @@ async function loadHomework(
   } catch {
     return null;
   }
+}
+
+function getSessionTitle(session: number): string {
+  const names: Record<number, string> = {
+    1: "الحصة الأولى",
+    2: "الحصة الثانية",
+    3: "الحصة الثالثة",
+    4: "الحصة الرابعة",
+  };
+  return names[session] ?? `الحصة رقم ${session}`;
 }
 
 export default async function HomeworkSessionPage({
@@ -46,17 +55,11 @@ export default async function HomeworkSessionPage({
       >
         <div className="rounded-2xl border bg-white p-5 shadow-sm">
           <h1 className="text-xl font-bold text-gray-900 sm:text-2xl">
-            واجب الأسبوع {weekNum} — الجلسة {sessionNum}
+            الواجب رقم {sessionNum} — {getSessionTitle(sessionNum)}
           </h1>
           <p className="mt-3 text-sm text-gray-600">
             لم يتم نشر أسئلة هذا الواجب بعد.
           </p>
-          <Link
-            href="/qudurat/homework"
-            className="mt-4 inline-flex min-h-[44px] items-center justify-center rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-medium text-white"
-          >
-            العودة إلى قائمة الواجبات
-          </Link>
         </div>
       </main>
     );
@@ -67,21 +70,13 @@ export default async function HomeworkSessionPage({
       dir="rtl"
       className="mx-auto min-h-screen w-full max-w-3xl space-y-5 overflow-x-hidden bg-gray-50/60 px-4 py-5 text-right sm:px-6 sm:py-8"
     >
-      <header className="flex items-center justify-between gap-3 rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
-        <div className="min-w-0">
-          <h1 className="truncate text-lg font-bold text-gray-900 sm:text-2xl">
-            واجب الأسبوع {weekNum} — الجلسة {sessionNum}
-          </h1>
-          <p className="text-xs text-gray-500 sm:text-sm">
-            عدد الأسئلة: {questions.length} · حل كاختبار ثم استعرض الحلول التفصيلية
-          </p>
-        </div>
-        <Link
-          href="/qudurat/homework"
-          className="shrink-0 rounded-xl border px-3 py-2 text-xs font-medium text-gray-700 hover:bg-gray-50 sm:text-sm"
-        >
-          قائمة الواجبات
-        </Link>
+      <header className="rounded-2xl border bg-white p-4 shadow-sm sm:p-5">
+        <h1 className="text-lg font-bold text-gray-900 sm:text-2xl">
+          الواجب رقم {sessionNum} — {getSessionTitle(sessionNum)}
+        </h1>
+        <p className="mt-1 text-xs text-gray-500 sm:text-sm">
+          عدد الأسئلة: {questions.length} · حل كاختبار ثم استعرض الحلول التفصيلية
+        </p>
       </header>
 
       <HomeworkRunner
