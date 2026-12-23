@@ -12,6 +12,7 @@ import w2s2 from "@/app/qudurat/data/homework/w2-s2.json";
 import w2s3 from "@/app/qudurat/data/homework/w2-s3.json";
 import w2s4 from "@/app/qudurat/data/homework/w2-s4.json";
 import w3s1 from "@/app/qudurat/data/homework/w3-s1.json";
+import w3s2 from "@/app/qudurat/data/homework/w3-s2.json";
 
 interface HomeworkQuestion {
   id?: string;
@@ -53,6 +54,7 @@ const RAW_SESSIONS: Array<{ week: number; session: number; data: unknown }> = [
   { week: 2, session: 3, data: w2s3 },
   { week: 2, session: 4, data: w2s4 },
   { week: 3, session: 1, data: w3s1 },
+  { week: 3, session: 2, data: w3s2 },
 ];
 
 const HOMEWORK_SESSIONS: HomeworkSession[] = RAW_SESSIONS.map(
