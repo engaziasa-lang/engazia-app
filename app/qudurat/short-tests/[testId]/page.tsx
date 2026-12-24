@@ -18,7 +18,6 @@ export default function ShortTestPage() {
   const params = useParams<{ testId: string }>();
   const test = SHORT_TESTS[params.testId];
 
-  const [studentName, setStudentName] = useState("");
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [submitted, setSubmitted] = useState(false);
 
@@ -35,6 +34,8 @@ export default function ShortTestPage() {
       return acc + (answers[q.id] === q.correctIndex ? 1 : 0);
     }, 0);
   }, [answers, test.questions]);
+
+  const percentage = total ? Math.round((score / total) * 100) : 0;
 
   return (
     <main dir="rtl" className="mx-auto max-w-4xl space-y-5 p-6">
@@ -53,16 +54,14 @@ export default function ShortTestPage() {
               {answeredCount} / {total}
             </p>
           </div>
-          <label className="flex min-w-[240px] max-w-md flex-1 flex-col gap-1 text-sm">
-            <span className="text-slate-600">الاسم (اختياري)</span>
-            <input
-              type="text"
-              value={studentName}
-              onChange={(e) => setStudentName(e.target.value)}
-              placeholder="اكتب اسمك الثلاثي"
-              className="rounded-xl border px-3 py-2 text-slate-900 outline-none focus:border-slate-500"
-            />
-          </label>
+          {submitted && (
+            <div className="rounded-xl bg-slate-900 px-4 py-2 text-white">
+              <p className="text-xs text-slate-300">نتيجة الاختبار</p>
+              <p className="text-lg font-bold">
+                {score} / {total} ({percentage}%)
+              </p>
+            </div>
+          )}
         </div>
         <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
           <div
@@ -174,11 +173,11 @@ export default function ShortTestPage() {
         <div>
           {submitted ? (
             <p className="text-lg font-bold text-slate-900">
-              النتيجة{studentName ? ` (${studentName})` : ""}: {score} من {total}
+              نتيجة الاختبار: {score} من {total} ({percentage}%)
             </p>
           ) : (
             <p className="text-sm text-slate-600">
-              اعتمد إجاباتك لعرض الدرجة والحلول التفصيلية.
+              اعتمد إجاباتك لعرض نتيجة الاختبار والحلول التفصيلية.
             </p>
           )}
         </div>
