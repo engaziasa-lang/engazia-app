@@ -1,3 +1,5 @@
+export type QuizTrackPlan = "3m" | "6m" | "1y";
+
 export type QuizQuestion = {
   id: string;
   section: "quantitative" | "verbal";
@@ -18,5 +20,8 @@ export type DailyQuiz = {
   title: string;
   section: string;
   durationSec: number;
+  plan: QuizTrackPlan;
+  dayIndex: number;
+  totalDays: number;
   questions: HomeworkQuestion[];
 };
