@@ -68,30 +68,34 @@ export default function DailyQuizClient({ quiz, day }: Props) {
 
   return (
     <div className="space-y-4 sm:space-y-6">
-      {/* إخفاء أي زر/أيقونة واتساب عائمة إن كانت مضافة في التخطيط العام */}
-      <style>{`
-        .qudurat-daily-page ~ [href*="wa.me"],
-        .qudurat-daily-page ~ [href*="whatsapp"],
-        [data-whatsapp-float],
-        .whatsapp-float {
-          display: none !important;
-        }
-      `}</style>
-
       {/* شريط العنوان والمؤقت */}
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-start gap-3">
-            <div className="shrink-0 rounded-xl bg-slate-100 px-3.5 py-2 font-mono text-base font-bold text-slate-900 sm:text-lg">
+            <div
+              dir="ltr"
+              className="shrink-0 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 font-mono text-base font-bold text-emerald-800 sm:text-lg"
+            >
               {formatTimer(secondsLeft)}
             </div>
             <div className="min-w-0">
               <h1 className="text-lg font-bold text-slate-900 sm:text-xl">
-                اختبار قدرات قصير — {day}
+                اختبار قدرات قصير
               </h1>
-              <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
-                عدد الأسئلة: {totalQuestions} | تمت الإجابة: {answeredCount} | المدة: 10 دقائق
-              </p>
+              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-slate-600 sm:text-sm">
+                <span
+                  dir="ltr"
+                  className="inline-block whitespace-nowrap rounded-md bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-800"
+                >
+                  {day}
+                </span>
+                <span>•</span>
+                <span>عدد الأسئلة: {totalQuestions}</span>
+                <span>•</span>
+                <span>تمت الإجابة: {answeredCount}</span>
+                <span>•</span>
+                <span>المدة: 10 دقائق</span>
+              </div>
             </div>
           </div>
 
@@ -118,6 +122,9 @@ export default function DailyQuizClient({ quiz, day }: Props) {
       <div className="space-y-4">
         {quiz.questions.map((q, idx) => {
           const chosen = answers[q.id];
+          const isAnsweredCorrectly = submitted && chosen === q.correctIndex;
+          const correctOptionText = q.options[q.correctIndex];
+
           return (
             <section
               key={q.id}
@@ -164,10 +171,30 @@ export default function DailyQuizClient({ quiz, day }: Props) {
                 })}
               </div>
 
+              {/* شرح تفصيلي مميز باللون الأخضر بعد الاعتماد */}
               {submitted && (
-                <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-700">
-                  <span className="font-bold text-slate-900">الشرح: </span>
-                  {q.explanation}
+                <div className="mt-4 rounded-2xl border-r-4 border-emerald-600 bg-gradient-to-l from-emerald-50/90 to-emerald-50/40 p-4 text-emerald-950 shadow-xs">
+                  <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-600 px-3 py-1 text-xs font-bold text-white">
+                      شرح الحل التفصيلي
+                    </span>
+                    <span
+                      className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                        isAnsweredCorrectly
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-emerald-900/10 text-emerald-900"
+                      }`}
+                    >
+                      {isAnsweredCorrectly ? "إجابة صحيحة" : "راجع الحل الصحيح"}
+                    </span>
+                  </div>
+
+                  <p className="text-sm font-semibold text-emerald-900">
+                    الإجابة الصحيحة: <span className="underline decoration-emerald-500">{correctOptionText}</span>
+                  </p>
+                  <p className="mt-1.5 text-sm leading-relaxed text-emerald-900/90">
+                    {q.explanation}
+                  </p>
                 </div>
               )}
             </section>
@@ -188,12 +215,20 @@ export default function DailyQuizClient({ quiz, day }: Props) {
         )}
 
         {submitted && (
-          <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950 shadow-sm">
-            <div className="text-lg font-bold sm:text-xl">
-              نتيجتك ({day}): {score} من {totalQuestions}
+          <div className="rounded-2xl border border-emerald-300 bg-emerald-50 p-5 text-emerald-950 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="text-lg font-bold sm:text-xl">
+                نتيجتك: {score} من {totalQuestions}
+              </div>
+              <span
+                dir="ltr"
+                className="rounded-lg bg-emerald-600 px-3 py-1 font-mono text-xs font-bold text-white"
+              >
+                {day}
+              </span>
             </div>
-            <p className="mt-1 text-sm text-emerald-800">
-              تمت مراجعة جميع الأسئلة والشروحات أعلاه.
+            <p className="mt-1.5 text-sm text-emerald-800">
+              تمت مراجعة جميع الأسئلة والشروحات الخضراء التفصيلية أعلاه.
             </p>
           </div>
         )}
