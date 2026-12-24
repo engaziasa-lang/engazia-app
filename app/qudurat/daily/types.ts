@@ -18,5 +18,5 @@ export type DailyQuiz = {
   title: string;
   section: string;
   durationSec: number;
-  questions: QuizQuestion[];
+  questions: HomeworkQuestion[];
 };
