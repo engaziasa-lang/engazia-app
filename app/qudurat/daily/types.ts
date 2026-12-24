@@ -7,6 +7,11 @@ export type QuizQuestion = {
   explanation: string;
 };
 
+export type HomeworkQuestion = QuizQuestion & {
+  week?: number;
+  session?: number;
+};
+
 export type DailyQuiz = {
   date: string;
   slug: string;
