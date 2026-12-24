@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import type { DailyQuiz } from "./page";
+import type { DailyQuiz } from "./types";
 
 type Props = {
   quizzes: Record<string, DailyQuiz>;
@@ -47,7 +47,7 @@ export default function DailyQuizClient({ quizzes, initialDay, requestedDay }: P
 
   // عدّاد 10 دقائق
   useEffect(() => {
-    if (submitted) return;
+    if (submitted || !quiz) return;
     const interval = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -59,12 +59,12 @@ export default function DailyQuizClient({ quizzes, initialDay, requestedDay }: P
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [submitted, selectedDay]);
+  }, [submitted, selectedDay, quiz]);
 
   if (!quiz) {
     return (
       <div className="rounded-2xl border bg-white p-6 text-center shadow-sm">
-        لا توجد اختبارات متاحة حالياً.
+        لا توجد اختبارات متاحة حالياً. تأكد من رفع ملف <code>2026-12.json</code> إلى المستودع.
       </div>
     );
   }
