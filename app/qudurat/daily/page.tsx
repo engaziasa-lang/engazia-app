@@ -4,15 +4,7 @@ import type { DailyQuiz, HomeworkQuestion } from "./types";
 
 export const dynamic = "force-dynamic";
 
-type QuestionTemplate = Omit<QuizQuestionBase, "id">;
-type QuizQuestionBase = {
-  id: string;
-  section: "quantitative" | "verbal";
-  prompt: string;
-  options: string[];
-  correctIndex: number;
-  explanation: string;
-};
+type QuestionTemplate = Omit<HomeworkQuestion, "id" | "week" | "session">;
 
 const QUANT_TEMPLATES: QuestionTemplate[] = [
   {
@@ -123,16 +115,10 @@ function buildQuizForDay(dateKey: string): DailyQuiz {
 
   const quantPick = Array.from({ length: 4 }, (_, i) => {
     const tpl = QUANT_TEMPLATES[(seed + i * 2) % QUANT_TEMPLATES.length];
-    const factor = ((seed + i) % 3) + 1;
-    const scaledPrompt =
-      i === 0 && factor > 1
-        ? `${tpl.prompt} (نموذج ${dateKey} - ${factor})`
-        : tpl.prompt;
-
     return {
       id: `q-quant-${i + 1}`,
       section: tpl.section,
-      prompt: scaledPrompt,
+      prompt: tpl.prompt,
       options: [...tpl.options],
       correctIndex: tpl.correctIndex,
       explanation: tpl.explanation,
@@ -155,15 +141,13 @@ function buildQuizForDay(dateKey: string): DailyQuiz {
     } satisfies HomeworkQuestion;
   });
 
-  const questions = [...quantPick, ...verbalPick];
-
   return {
     date: dateKey,
     slug: `day-${dateKey}`,
     title: `اختبار قدرات قصير — ${dateKey}`,
     section: "mixed",
     durationSec: 600,
-    questions,
+    questions: [...quantPick, ...verbalPick],
   };
 }
 
@@ -180,7 +164,10 @@ export default async function DailyQuduratPage({
   const quiz = buildQuizForDay(activeDay);
 
   return (
-    <main dir="rtl" className="min-h-screen bg-slate-50 px-3 py-5 text-slate-900 sm:px-6 sm:py-8">
+    <main
+      dir="rtl"
+      className="qudurat-daily-page min-h-screen bg-slate-50 px-3 py-5 text-slate-900 sm:px-6 sm:py-8"
+    >
       <div className="mx-auto max-w-3xl">
         <Suspense fallback={<div className="p-6 text-center">جاري تحميل الاختبار...</div>}>
           <DailyQuizClient quiz={quiz} day={activeDay} />
