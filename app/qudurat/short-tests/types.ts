@@ -1,5 +1,13 @@
 export type SectionType = "quantitative" | "verbal";
 
+export interface DetailedExplanation {
+  relationType?: string;
+  rule?: string;
+  steps?: string[];
+  whyWrong?: string;
+  tip?: string;
+}
+
 export interface ShortQuestion {
   id: string;
   section: SectionType;
@@ -8,6 +16,7 @@ export interface ShortQuestion {
   options: [string, string, string, string];
   correctIndex: 0 | 1 | 2 | 3;
   explanation: string;
+  detailedExplanation?: DetailedExplanation;
 }
 
 export interface ShortTest {
