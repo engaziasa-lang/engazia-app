@@ -1,20 +1,46 @@
 import { notFound } from "next/navigation";
 
+interface QuizQuestion {
+  id: string;
+  section: "quantitative" | "verbal";
+  category: string;
+  question: string;
+  correctAnswer: string;
+}
+
+interface QuizDay {
+  id: string;
+  date: string;
+  title: string;
+  questions: QuizQuestion[];
+}
+
+interface MonthJson {
+  quizzes?: Record<string, QuizDay>;
+}
+
 interface PageProps {
   searchParams: Promise<{ day?: string }>;
 }
 
+const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
 export default async function DailyQuizPage({ searchParams }: PageProps) {
   const { day } = await searchParams;
-  const targetDay = day ?? "2027-01-07";
-  const monthKey = targetDay.slice(0, 7); // مثال: 2027-01
+  const targetDay = day && DATE_REGEX.test(day) ? day : "2026-12-24";
+  const monthKey = targetDay.slice(0, 7);
 
-  let monthData: { quizzes?: Record<string, any> } | null = null;
+  let monthModule: MonthJson | { default?: MonthJson } | null = null;
   try {
-    monthData = await import(`@/app/qudurat/data/daily/${monthKey}.json`);
+    monthModule = await import(`@/app/qudurat/data/daily/${monthKey}.json`);
   } catch {
     notFound();
   }
+
+  const monthData =
+    monthModule && "default" in monthModule && monthModule.default
+      ? monthModule.default
+      : (monthModule as MonthJson | null);
 
   const quiz = monthData?.quizzes?.[targetDay];
   if (!quiz) {
@@ -29,8 +55,8 @@ export default async function DailyQuizPage({ searchParams }: PageProps) {
       </header>
 
       <ol className="space-y-4">
-        {quiz.questions.map((q: any, i: number) => (
-          <li key={q.id} className="rounded-lg border p-4 space-y-2">
+        {quiz.questions.map((q, i) => (
+          <li key={q.id} className="space-y-2 rounded-lg border p-4">
             <div className="text-xs text-gray-500">
               {i + 1}. {q.section === "quantitative" ? "كمي" : "لفظي"} — {q.category}
             </div>
