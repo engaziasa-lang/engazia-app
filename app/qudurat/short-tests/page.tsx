@@ -5,9 +5,9 @@ export default function ShortTestsIndexPage() {
   return (
     <main dir="rtl" className="mx-auto max-w-4xl space-y-6 p-6">
       <header className="rounded-2xl border bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold text-slate-900">الاختبارات القصيرة</h1>
+        <h1 className="text-2xl font-bold text-slate-900">منصة الاختبارات القصيرة</h1>
         <p className="mt-1 text-sm text-slate-600">
-          اختر اختباراً للبدء بالحل ومتابعة نسبة الإنجاز والحلول التفصيلية.
+          اختر اختباراً قصيراً للبدء بالحل ومتابعة نسبة الإنجاز والحلول التفصيلية.
         </p>
       </header>
 
