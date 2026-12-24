@@ -1,12 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import type { DailyQuiz } from "./types";
 
 type Props = {
-  quizzes: Record<string, DailyQuiz>;
-  initialDay: string;
-  requestedDay?: string;
+  quiz: DailyQuiz;
+  day: string;
 };
 
 const DEFAULT_DURATION_SEC = 600; // 10 دقائق
@@ -18,36 +17,23 @@ function formatTimer(sec: number): string {
   return `${String(mins).padStart(2, "0")}:${String(rem).padStart(2, "0")}`;
 }
 
-export default function DailyQuizClient({ quizzes, initialDay, requestedDay }: Props) {
-  const sortedDays = useMemo(() => Object.keys(quizzes).sort(), [quizzes]);
-
-  const [selectedDay, setSelectedDay] = useState<string>(initialDay);
-  const quiz = quizzes[selectedDay] ?? quizzes[sortedDays[0]];
-
-  const durationSec = quiz?.durationSec ?? DEFAULT_DURATION_SEC;
+export default function DailyQuizClient({ quiz, day }: Props) {
+  const durationSec = quiz.durationSec ?? DEFAULT_DURATION_SEC;
 
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [secondsLeft, setSecondsLeft] = useState<number>(durationSec);
   const [submitted, setSubmitted] = useState<boolean>(false);
 
-  // إعادة ضبط الاختبار والمؤقت عند تغيير اليوم (بدون أي قفل للتواريخ المستقبلية)
+  // إعادة ضبط الاختبار والمؤقت عند تغير التاريخ في المسار
   useEffect(() => {
-    const nextQuiz = quizzes[selectedDay];
     setAnswers({});
     setSubmitted(false);
-    setSecondsLeft(nextQuiz?.durationSec ?? DEFAULT_DURATION_SEC);
-  }, [selectedDay, quizzes]);
-
-  // مزامنة اليوم إذا تغير رابط ?day= من الخارج
-  useEffect(() => {
-    if (requestedDay && quizzes[requestedDay]) {
-      setSelectedDay(requestedDay);
-    }
-  }, [requestedDay, quizzes]);
+    setSecondsLeft(durationSec);
+  }, [day, durationSec]);
 
   // عدّاد 10 دقائق
   useEffect(() => {
-    if (submitted || !quiz) return;
+    if (submitted) return;
     const interval = setInterval(() => {
       setSecondsLeft((prev) => {
         if (prev <= 1) {
@@ -59,40 +45,25 @@ export default function DailyQuizClient({ quizzes, initialDay, requestedDay }: P
       });
     }, 1000);
     return () => clearInterval(interval);
-  }, [submitted, selectedDay, quiz]);
-
-  if (!quiz) {
-    return (
-      <div className="rounded-2xl border bg-white p-6 text-center shadow-sm">
-        لا توجد اختبارات متاحة حالياً. تأكد من رفع ملف <code>2026-12.json</code> إلى المستودع.
-      </div>
-    );
-  }
+  }, [submitted, day]);
 
   const answeredCount = Object.keys(answers).length;
   const score = quiz.questions.reduce((acc, q) => {
     return answers[q.id] === q.correctIndex ? acc + 1 : acc;
   }, 0);
 
-  const handleSelectDay = (day: string) => {
-    setSelectedDay(day);
-    if (typeof window !== "undefined") {
-      const url = new URL(window.location.href);
-      url.searchParams.set("day", day);
-      window.history.replaceState({}, "", url.toString());
-    }
-  };
-
   return (
     <div className="space-y-6">
-      {/* شريط العنوان والمؤقت */}
+      {/* شريط العنوان والمؤقت — يعرض التاريخ المحدد في المسار فقط */}
       <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex items-center gap-4">
           <div className="rounded-xl bg-slate-100 px-4 py-2 font-mono text-lg font-bold text-slate-800">
             {formatTimer(secondsLeft)}
           </div>
           <div>
-            <h1 className="text-xl font-bold text-slate-900">{quiz.title}</h1>
+            <h1 className="text-xl font-bold text-slate-900">
+              اختبار قدرات قصير — {day}
+            </h1>
             <p className="text-sm text-slate-500">
               عدد الأسئلة: {quiz.questions.length} | تمت الإجابة: {answeredCount} | المدة: 10 دقائق
             </p>
@@ -121,27 +92,6 @@ export default function DailyQuizClient({ quizzes, initialDay, requestedDay }: P
         </div>
       </div>
 
-      {/* شريط الأيام — جميع الروابط مفتوحة بدون قيود تاريخ */}
-      <div className="flex gap-2 overflow-x-auto pb-2">
-        {sortedDays.map((day) => {
-          const isActive = day === selectedDay;
-          return (
-            <button
-              key={day}
-              type="button"
-              onClick={() => handleSelectDay(day)}
-              className={`shrink-0 rounded-xl border px-3.5 py-2 text-xs font-semibold transition ${
-                isActive
-                  ? "border-emerald-600 bg-emerald-600 text-white"
-                  : "border-slate-200 bg-white text-slate-700 hover:border-slate-400"
-              }`}
-            >
-              {day}
-            </button>
-          );
-        })}
-      </div>
-
       {/* نتيجة الاختبار */}
       {submitted && (
         <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-5 text-emerald-950">
@@ -149,7 +99,7 @@ export default function DailyQuizClient({ quizzes, initialDay, requestedDay }: P
             نتيجتك: {score} من {quiz.questions.length}
           </div>
           <p className="mt-1 text-sm text-emerald-800">
-            يمكنك مراجعة الشروحات أسفل كل سؤال أو الانتقال لأي يوم آخر.
+            يمكنك مراجعة الشروحات أسفل كل سؤال.
           </p>
         </div>
       )}
