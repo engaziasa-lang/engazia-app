@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import DailyQuizClient from "./DailyQuizClient";
-import type { DailyQuiz } from "./types";
+import type { DailyQuiz, HomeworkQuestion } from "./types";
 
 export const dynamic = "force-dynamic";
 
@@ -78,62 +78,36 @@ const VERBAL_BANK: Array<{
   },
 ];
 
-const WEEKDAYS_AR = ["الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"];
-const MONTHS_AR = [
-  "يناير",
-  "فبراير",
-  "مارس",
-  "أبريل",
-  "مايو",
-  "يونيو",
-  "يوليو",
-  "أغسطس",
-  "سبتمبر",
-  "أكتوبر",
-  "نوفمبر",
-  "ديسمبر",
-];
-
-function buildSchedule(): Record<string, DailyQuiz> {
-  const start = new Date(Date.UTC(2026, 11, 24)); // 2026-12-24
-  const map: Record<string, DailyQuiz> = {};
-
-  for (let offset = 0; offset < 31; offset++) {
-    const current = new Date(start.getTime() + offset * 86_400_000);
-    const yyyy = current.getUTCFullYear();
-    const mm = String(current.getUTCMonth() + 1).padStart(2, "0");
-    const dd = String(current.getUTCDate()).padStart(2, "0");
-    const dateKey = `${yyyy}-${mm}-${dd}`;
-    const weekday = WEEKDAYS_AR[current.getUTCDay()];
-    const monthName = MONTHS_AR[current.getUTCMonth()];
-
-    const questions = [
-      ...QUANT_BANK.map((q, idx) => ({
-        id: `q${idx + 1}`,
-        ...q,
-        prompt: offset === 0 ? q.prompt : `${q.prompt} (نموذج ${offset + 1})`,
-      })),
-      ...VERBAL_BANK.map((q, idx) => ({
-        id: `q${idx + 5}`,
-        ...q,
-        prompt: offset === 0 ? q.prompt : `${q.prompt} (نموذج ${offset + 1})`,
-      })),
-    ];
-
-    map[dateKey] = {
-      date: dateKey,
-      slug: `day-${dateKey}`,
-      title: `اختبار قدرات قصير — ${weekday} ${current.getUTCDate()} ${monthName}`,
-      section: "mixed",
-      durationSec: 600,
-      questions,
-    };
-  }
-
-  return map;
+function isValidIsoDate(value?: string): value is string {
+  return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
 }
 
-const ALL_QUIZZES = buildSchedule();
+function buildQuizForDay(dateKey: string): DailyQuiz {
+  const dayNumber = Number(dateKey.split("-")[2] || 24);
+  const questions: HomeworkQuestion[] = [
+    ...QUANT_BANK.map((q, idx) => ({
+      id: `q${idx + 1}`,
+      week: Math.floor((dayNumber - 1) / 7) + 1,
+      session: ((dayNumber - 1) % 7) + 1,
+      ...q,
+    })),
+    ...VERBAL_BANK.map((q, idx) => ({
+      id: `q${idx + 5}`,
+      week: Math.floor((dayNumber - 1) / 7) + 1,
+      session: ((dayNumber - 1) % 7) + 1,
+      ...q,
+    })),
+  ];
+
+  return {
+    date: dateKey,
+    slug: `day-${dateKey}`,
+    title: `اختبار قدرات قصير — ${dateKey}`,
+    section: "mixed",
+    durationSec: 600,
+    questions,
+  };
+}
 
 export default async function DailyQuduratPage({
   searchParams,
@@ -141,19 +115,17 @@ export default async function DailyQuduratPage({
   searchParams: Promise<{ day?: string }>;
 }) {
   const resolvedParams = await searchParams;
-  const requestedDay = resolvedParams?.day;
-  const activeDay =
-    requestedDay && ALL_QUIZZES[requestedDay] ? requestedDay : "2026-12-24";
+  const activeDay = isValidIsoDate(resolvedParams?.day)
+    ? resolvedParams.day
+    : "2026-12-24";
+
+  const quiz = buildQuizForDay(activeDay);
 
   return (
     <main dir="rtl" className="min-h-screen bg-slate-50 px-4 py-8 text-slate-900">
       <div className="mx-auto max-w-4xl">
         <Suspense fallback={<div className="p-6 text-center">جاري تحميل الاختبار...</div>}>
-          <DailyQuizClient
-            quizzes={ALL_QUIZZES}
-            initialDay={activeDay}
-            requestedDay={requestedDay}
-          />
+          <DailyQuizClient quiz={quiz} day={activeDay} />
         </Suspense>
       </div>
     </main>
